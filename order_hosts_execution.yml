@@ -1,0 +1,18 @@
+- name: Execution Host Order
+  hosts: all
+  gather_facts: false
+  serial: 1
+  order: shuffle
+  # order: sorted/inventory/reverse_inventory/reverse_sorted/shuffle
+  tasks:
+  - name: Take down device from LB
+    ansible.builtin.command: sleep 2
+
+  - name: Update OS
+    ansible.builtin.command: sleep 2
+
+  # - name: Update other Config
+  #   ansible.builtin.command: sleep 2
+
+  # - name: Put device back to LB
+  #   ansible.builtin.command: sleep 2

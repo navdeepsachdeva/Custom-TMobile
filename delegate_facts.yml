@@ -1,0 +1,40 @@
+- name: Delegate Facts Demo
+  hosts: servera*
+  gather_facts: false
+
+  tasks:
+    - name: Create Directory
+      ansible.builtin.file:
+        path: /etc/ansible/facts.d
+        state: directory
+        mode: '0755'
+      become: true
+
+    - name: Copy Custom Fact File
+      ansible.builtin.copy:
+        src: tmobile.fact
+        dest: /etc/ansible/facts.d
+      become: true
+
+
+    - name: Collect Limited Facts
+      ansible.builtin.setup:
+
+    - name: Print Custom Facts
+      ansible.builtin.debug:
+        msg: "{{ ansible_facts['ansible_local']['tmobile']['dept_info']['name'] }}"
+
+    - name: Create User on Another Host
+      become: true
+      delegate_to: serverb.lab.example.com
+      delegate_facts: true
+      ansible.builtin.user:
+        name: "{{ ansible_facts['ansible_local']['tmobile']['user_info']['name'] }}"
+        shell: /bin/bash
+        groups: wheel
+        state: present
+        uid: "{{ ansible_facts['ansible_local']['tmobile']['user_info']['uid'] }}"
+        comment: "{{ ansible_facts['ansible_local']['tmobile']['user_info']['name'] }} working in {{ ansible_facts['ansible_local']['tmobile']['dept_info']['name'] }} at {{ ansible_facts['ansible_local']['tmobile']['dept_info']['location'] }}"
+        password: "{{ 'redhat123' | password_hash('sha512') }}"
+
+
