@@ -1,0 +1,91 @@
+- name: Order Execution of Roles and Tasks
+  hosts: servera*
+  gather_facts: false
+  become: false
+  pre_tasks:
+    - name: Pre Tasks - Collect Facts Manually
+      ansible.builtin.setup:
+        gather_subset:
+          - "all"
+      when: meme is not defined
+
+    - name: Pre Tasks - Check Pre-requisites
+      ansible.builtin.assert:
+        that:
+          # - ansible_memory_mb.real.free > 2000
+          - ansible_facts['memory_mb']['real']['free'] > 1000
+          - ansible_facts['architecture'] == "x86_64"
+        fail_msg: "Not Enough Resources"
+        success_msg: "Hurray Good to Go!"
+
+    - name: Pre Tasks - Inform Customer First
+      ansible.builtin.command: sleep 2 
+      notify:
+        - Services_Down
+
+  # Static Role - Always Run
+  roles:
+    # - role: securityserver
+    #   become: true
+    - role: webserver
+      become: true
+      webserver_content: "Play Level"
+
+  tasks:
+    - name: Play Tasks - Extra Task 1
+      ansible.builtin.command: sleep 2
+      notify:
+        - Play Extra Handler
+
+    - name: Run Role Dynamically Based on Condition
+      ansible.builtin.import_role:
+        name: print
+      when:
+        - somevar is not defined
+        - ansible_facts['architecture'] == "x86_64"
+
+  post_tasks:
+    - name: Post Tasks - Check WebSite
+      ansible.builtin.uri:
+        url: http://servera.lab.example.com
+        return_content: true
+      register: website_status
+
+    - name: Post Tasks - Collect Service Facts
+      ansible.builtin.service_facts:
+
+    - name: Post Tasks - CHeck Web Service Running
+      ansible.builtin.debug:
+        # msg: "{{ ansible_facts.services.httpd.service.state }}"
+        msg: "{{ ansible_facts['services']['httpd.service']['state'] }}"
+
+    - name: Post Tasks - Print WebSite Status
+      ansible.builtin.debug:
+        msg: "{{ website_status }}"
+      
+    - name: Post Tasks - Verify Website Status
+      ansible.builtin.assert:
+        that:
+          - website_status.status == 200
+          - website_status.content == "Play Level"
+        fail_msg: "Site Not UP"
+        success_msg: "Hurray WebSite is Ready"
+
+    - name: Post Tasks - Customer Update
+      ansible.builtin.command: sleep 2 
+      notify:
+        - Services_Up
+
+
+  handlers:
+    - name: Play Extra Handler
+      ansible.builtin.debug:
+        msg: "Some Play Handler"
+
+    - name: Services_Down
+      ansible.builtin.debug:
+        msg: "Instagram Down - Sleep Now"
+
+    - name: Services_Up
+      ansible.builtin.debug:
+        msg: "Instagram UP - Start Wasting Time"

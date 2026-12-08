@@ -1,0 +1,58 @@
+- name: Variable Demo
+  hosts: dev,test
+  gather_facts: false
+
+  # Bad Practise
+  vars:
+    print_floor: "Level 12 Play vars"
+
+  # Level 13 Only for Development not Prod
+  vars_prompt:
+    - name: print_floor
+      prompt: "Which floor you are working on ?"
+      private: false
+
+  # Static Inclusion of Variable File
+  vars_files:
+    - vars/outside_vars.yml
+
+  roles:
+    - role: print
+
+  tasks:
+    - name: Read Variable file at Runtime/Dynamic
+      ansible.builtin.include_vars:
+        file: vars/external_vars.yml
+      when: meme is not defined
+
+    - name: Set Variable via Fact
+      ansible.builtin.set_fact:
+        print_floor: "Level 19 Registered vars and set_facts"
+
+    - name: Outside Block Task 1
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} == {{ print_floor }} == {{ me }}"
+
+    - name: Block of Some Tasks
+      block:
+        - name: Inside Block Task 1
+          ansible.builtin.debug:
+            msg: "{{ inventory_hostname }} == {{ print_floor }}"
+          vars:
+            print_floor: "Level 17 Task vars (for the task only)"
+
+
+        - name: Inside Block Task 1
+          ansible.builtin.debug:
+            msg: "{{ inventory_hostname }} == {{ print_floor }}"
+      when: meme is not defined
+      vars:
+        print_floor: "Level 16 Block vars (for tasks in block only)"
+
+    - name: Outside Block Task 1
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} == {{ print_floor }}"
+
+
+# ansible-navigator run variable_demo.yml  --limit=servera.lab.example.com --extra-vars 'print_floor="Level 22 Global SCOPE GOD LEVEL"'
+

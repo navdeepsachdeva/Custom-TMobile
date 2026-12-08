@@ -1,0 +1,40 @@
+# YAML Format Inventory
+
+
+all:
+  hosts:
+    aap.lab.example.com: {}
+  vars:
+    MYSQL_USER: paul
+    MYSQL_PASSWORD: pass@123
+
+
+dev:
+  hosts:
+    servera.lab.example.com: {}
+    serverb.lab.example.com:
+      ansible_host: "AAP_SERVER"
+      me: we
+  vars:
+    me: you
+
+test:
+  hosts:
+    serverc.lab.example.com: {}
+    serverd.lab.example.com: {}
+
+prod:
+  hosts:
+    servere.lab.example.com: {}
+    serverf.lab.example.com: {}
+
+
+control:
+  hosts:
+    workstation.lab.example.com: {}
+
+web_servers:
+  hosts:
+    server[b:c].lab.example.com:
+      new: old
+    

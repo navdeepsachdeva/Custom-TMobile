@@ -1,0 +1,16 @@
+- name: The first play gathers facts for all hosts
+  hosts: servera*
+  gather_facts: true
+  tasks:
+    - name: Show ansible_facts for each host
+      ansible.builtin.debug:
+        msg: "{{ ansible_facts['memory_mb']['real']['free'] }}"
+
+
+- name: The second play does not gather facts
+  hosts: servera*
+  gather_facts: false
+  tasks:
+    - name: Show ansible_facts for each host
+      ansible.builtin.debug:
+        msg:  "{{ ansible_facts['architecture'] }}"

@@ -1,0 +1,37 @@
+---
+# handlers file for webserver
+
+
+- name: Restart Web Service
+  ansible.builtin.systemd_service:
+    name: "{{ webserver_service }}"
+    state: restarted
+
+
+- name: Web Package Installed
+  ansible.builtin.debug:
+    msg: "Success {{ webserver_package }} Package Installed"
+
+- name: Web Service Started
+  ansible.builtin.debug:
+    msg: "Success {{ webserver_service }} Service Started"
+
+
+- name: App Deployed
+  ansible.builtin.debug:
+    msg: "App Deployed Success"
+
+- name: App Deployed 2
+  ansible.builtin.debug:
+    msg: "App 2 Deployed Success"
+  listen: App Deployed
+
+- name: App Deployed 3
+  ansible.builtin.debug:
+    msg: "App 3 Deployed Success"
+  listen: App Deployed
+
+- name: App Deployed 4
+  ansible.builtin.debug:
+    msg: "App 4 Deployed Success"
+  listen: App Deployed

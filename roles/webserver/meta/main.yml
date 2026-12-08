@@ -1,0 +1,16 @@
+galaxy_info:
+  author: SR
+  description: Security Consultant
+  company: TMobile
+
+  license: license (GPL-2.0-or-later, MIT, etc)
+
+  min_ansible_version: 2.1
+
+  galaxy_tags: []
+
+dependencies:
+  # - role: role1
+  # - role: role2
+  - role: securityserver
+    # securityserver_port: https

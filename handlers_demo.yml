@@ -1,0 +1,59 @@
+- name: Handlers Demo /  Dependency Tasks
+  hosts: servera*
+  gather_facts: false
+  remote_user: devops
+  become: false
+  tasks:
+
+    - name: Open Web Firewall Port
+      ansible.posix.firewalld:
+        service: http
+        state: enabled
+        permanent: true
+        immediate: true
+      become: true
+      notify:
+        - Open Firewall Port
+
+    - name: Install Web Server
+      ansible.builtin.dnf:
+        name: httpd
+        state: present
+      become: true
+      notify:
+        - Restart Web Service
+        - Web Package Installed
+
+    - name: Deploy Web App
+      ansible.builtin.copy:
+        content: "Deployed {{ print_floor }} using {{ ansible_user }}"
+        dest: /var/www/html/index.html
+      become: true
+      notify:
+        - Web Service Started
+        - Restart Web Service
+
+  handlers:
+
+   - name: Extra Handler
+     ansible.builtin.debug:
+       msg: "No One called ME USELESS"
+
+   - name: Restart Web Service
+     ansible.builtin.systemd_service:
+       name: httpd
+       state: restarted
+     become: true
+
+
+   - name: Web Package Installed
+     ansible.builtin.debug:
+       msg: "Success Web Package Installed"
+
+   - name: Web Service Started
+     ansible.builtin.debug:
+       msg: "Success Web Service Started"
+
+   - name: Open Firewall Port
+     ansible.builtin.debug:
+       msg: "Success Firewall Port Opened"

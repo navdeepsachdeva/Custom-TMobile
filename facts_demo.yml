@@ -1,0 +1,35 @@
+- name: Facts  Demo
+  hosts: servera*
+  gather_facts: false 
+  become: false
+
+  
+
+  tasks:
+    - name: Collect Limited Facts
+      ansible.builtin.setup:
+        gather_subset:
+          - '!all'
+          - 'min'
+          - 'network'
+          - 'hardware'
+    - name: Task 1
+      ansible.builtin.copy:
+        content: |
+          Floor           = {{ print_floor }}
+          Arch            = {{ ansible_architecture }}
+          Arch            = {{ ansible_facts.architecture }}
+          Arch            = {{ ansible_facts['architecture'] }}
+          Date            = {{ ansible_facts['date_time']['date'] }}
+          Time            = {{ ansible_facts['date_time']['time'] }}
+          IP Address      = {{ ansible_default_ipv4.address }}
+          OS              = {{ ansible_distribution }}
+          Version         = {{ ansible_distribution_version }}
+          Kernel          = {{ ansible_facts['kernel'] }}
+          FQDN            = {{ ansible_facts['fqdn'] }}
+          HostName        = {{ ansible_facts['hostname'] }}
+          Total Memory    = {{ ansible_facts['memory_mb']['real']['total'] }}
+          Free Memory     = {{ ansible_facts['memory_mb']['real']['free'] }}
+          Python Version  = {{ ansible_facts['python_version'] }}
+        dest: /tmp/file1
+        mode: '0644'

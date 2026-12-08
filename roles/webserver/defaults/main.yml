@@ -1,0 +1,10 @@
+---
+# defaults file for webserver
+
+
+webserver_package: httpd
+webserver_service: httpd
+webserver_state: present
+webserver_content: "Tmobile Web App Level 2 Defaults"
+webserver_folder: /var/www/html/
+webserver_file: index.html

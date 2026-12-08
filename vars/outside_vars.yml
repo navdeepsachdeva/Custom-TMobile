@@ -1,0 +1,24 @@
+print_floor: "Level 14 Play vars_files"
+# MYSQL_USER: CHANGE_ME
+# MYSQL_PASSWORD: CHANGE_ME
+
+simple_list:
+  - Aditya
+  - Anand
+  - Justine
+  - Paul
+complex_list:
+  - fn: aditya
+    ln: c
+  - fn: anand
+    ln: s
+  - fn: justine
+    ln: r
+  - fn: paul
+    ln: y
+
+users_dict:
+  aditya: c
+  anand: s
+  justine: r
+  paul: y

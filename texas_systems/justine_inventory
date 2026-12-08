@@ -1,0 +1,30 @@
+# INI Format
+
+aap.lab.example.com
+
+[all:vars]
+print_floor="Level 3 Inventory file"
+
+[dev]
+servera.lab.example.com
+serverb.lab.example.com print_floor="Level 8 Inventory file Server B" me=wewe
+
+[dev:vars]
+me=you
+
+
+[test]
+DB_LA	ansible_host=serverc.lab.example.com
+# Friend_name	ansible_host=PHONE_NUMBER
+# alias
+# serverc.lab.example.com
+
+
+[prod]
+serverd.lab.example.com
+servere.lab.example.com
+serverf.lab.example.com
+
+
+[control]
+workstation.lab.example.com

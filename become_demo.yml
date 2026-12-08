@@ -1,0 +1,41 @@
+- name: Become Demo
+  hosts: servera*
+  gather_facts: false
+  remote_user: devops
+  become: false
+  tasks:
+    - name: Task 1
+      ansible.builtin.copy:
+        dest: /tmp/file1
+        content: "{{ inventory_hostname }} == {{ print_floor }}"
+
+    - name: Open Web Firewall Port
+      ansible.posix.firewalld:
+        service: http
+        state: enabled
+        permanent: true
+        immediate: true
+      become: true
+
+    - name: Block of Web Server Tasks
+      become: true
+      block:
+        - name: Install Web Server
+          ansible.builtin.dnf:
+            name: httpd
+            state: present
+
+        - name: Deploy Web App
+          ansible.builtin.copy:
+            content: "Deploy {{ print_floor }} using {{ ansible_user }}"
+            dest: /var/www/html/index.html
+
+        - name: Restart Web Service
+          ansible.builtin.systemd_service:
+            name: httpd
+            state: restarted
+
+
+    - name: Task 2
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} == {{ print_floor }}"

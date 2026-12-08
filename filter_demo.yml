@@ -1,0 +1,32 @@
+- name: Filters Demos
+  hosts: servera*
+  gather_facts: false
+  vars:
+    somevar: expressions
+    mylist: [8,2,9,3,1,0,4,1,6,8,9,2,2]
+    nestedlist: [8,[2,9,[3,1,0,[4,1,6],8],9,2],2]
+  tasks:
+    - name: Filter a String
+      ansible.builtin.debug:
+        msg: >
+          Ansible uses Jinja2 {{ somevar | capitalize }}
+          {{ ('to apply variable values' | upper | length | int) + 20 }}
+          {{ myvar | default('Not Avaialable') }}
+          to playbooks and templates.
+
+
+    - name: Manipulate a List
+      ansible.builtin.debug:
+        msg: "{{ nestedlist | flatten | sort | reverse | unique }}"
+        # msg: "{{ mylist | sort | unique | last }}"
+
+    - name: Create a User
+      become: true
+      ansible.builtin.user:
+        name: stephen
+        shell: /bin/bash
+        groups: wheel
+        state: present
+        uid: 1100
+        password: "{{ 'redhat123' | password_hash('sha512') }}"
+

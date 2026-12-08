@@ -1,0 +1,23 @@
+---
+# tasks file for webserver
+
+- name: Running all notified handlers NOW
+  ansible.builtin.meta: flush_handlers
+
+
+- name: Install Web Server
+  ansible.builtin.dnf:
+    name: "{{ webserver_package }}"
+    state: "{{ webserver_state }}"
+  notify:
+    - Restart Web Service
+    - Web Package Installed
+
+- name: Deploy Web App
+  ansible.builtin.copy:
+    content: "{{ webserver_content }}"
+    dest: "{{ webserver_folder }}{{ webserver_file }}"
+  notify:
+    - Web Service Started
+    - Restart Web Service
+    - App Deployed
