@@ -1,0 +1,8 @@
+---
+collections:
+  - name: http://utility.lab.example.com:3000/student/exercise.motd
+    type: git
+
+  - name: tmo.finance
+
+  - name: grafana.grafana

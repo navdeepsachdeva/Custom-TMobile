@@ -1,0 +1,5 @@
+- name: Use External Stuff
+  hosts: servera*
+  gather_facts: false
+  roles:
+    - community.grafana.grafana

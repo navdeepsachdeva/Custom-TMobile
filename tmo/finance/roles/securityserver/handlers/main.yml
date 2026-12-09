@@ -1,0 +1,18 @@
+---
+# handlers file for securityserver
+
+
+   - name: Restart firewalld Service
+     ansible.builtin.systemd_service:
+       name: "{{ securityserver_service }}"
+       state: restarted
+     become: true
+
+
+   - name: Security Package Installed
+     ansible.builtin.debug:
+       msg: "Success {{ securityserver_package }} Package Installed"
+
+   - name: Open Firewall Port
+     ansible.builtin.debug:
+       msg: "Success {{ securityserver_port }} Port Opened"

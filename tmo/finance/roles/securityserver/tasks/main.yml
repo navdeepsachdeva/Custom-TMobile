@@ -1,0 +1,21 @@
+---
+# tasks file for securityserver
+
+    - name: Install Security Server
+      ansible.builtin.dnf:
+        name: "{{ securityserver_package }}"
+        state: present
+      notify:
+        - Restart firewalld Service
+        - Security Package Installed
+
+
+    - name: Open Web Firewall Port
+      ansible.posix.firewalld:
+        service: "{{ securityserver_port }}"
+        state: enabled
+        permanent: true
+        immediate: true
+      notify:
+        - Open Firewall Port
+        - Restart firewalld Service

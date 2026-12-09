@@ -1,0 +1,6 @@
+---
+# defaults file for securityserver
+
+securityserver_package: firewalld
+securityserver_service: firewalld
+securityserver_port: http

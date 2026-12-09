@@ -1,0 +1,5 @@
+[rhel-9-EE-rpms]
+name=RPMs for custom automation execution environments
+baseurl=http://utility.lab.example.com:3000/api/packages/student/rpm
+enabled=true
+gpgcheck=false

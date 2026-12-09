@@ -1,0 +1,27 @@
+---
+version: 3
+images:
+  base_image:
+    name: aap.lab.example.com/ee-minimal-rhel9:latest
+dependencies:
+  galaxy: requirements.yml
+  python: requirements.txt
+  system: bindep.txt
+options:
+  package_manager_path: /usr/bin/microdnf
+additional_build_files:
+  - src: ee.repo
+    dest: config/
+  - src: classroom-ca.pem
+    dest: config/
+  - src: ansible.cfg
+    dest: config/
+additional_build_steps:
+  prepend_base:
+    - ENV PIP_INDEX_URL="http://utility.lab.example.com:3000/api/packages/student/pypi/simple/"
+    - ENV PIP_TRUSTED_HOST="utility.lab.example.com:3000"
+    - RUN sed -i "s/^enabled.*$/enabled = 0/" /etc/yum.repos.d/*.repo
+    - COPY _build/config/ee.repo /etc/yum.repos.d/ee.repo
+    - COPY _build/config/classroom-ca.pem /etc/pki/ca-trust/source/anchors
+    - COPY _build/config/ansible.cfg /home/runner/.ansible.cfg
+    - RUN update-ca-trust

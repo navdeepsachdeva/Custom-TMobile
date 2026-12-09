@@ -1,0 +1,3 @@
+- name: Print_handler
+  ansible.builtin.debug:
+    msg: "Quick Nap in Print Role"
