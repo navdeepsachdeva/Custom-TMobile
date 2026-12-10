@@ -1,0 +1,73 @@
+- name: Debug Strategy Demo
+  hosts: servera*
+  gather_facts: false
+  remote_user: devops
+  become: false
+  strategy: debug
+  tasks:
+    - name: Task 1
+      ansible.builtin.command: sleep 2
+      register: captured
+
+    - name: Task 2
+      ansible.builtin.debug:
+        msg: "{{ captured }}"
+
+    - name: Task 20
+      ansible.builtin.copy:
+        dest: /tmp/file1
+        content: "{{ inventory_hostname }} == {{ print_floor }}"
+
+    - name: Install Web Server task 21
+      become: true
+      ansible.builtin.dnf:
+        name: httpdd
+        state: present
+
+      # task.args
+      # task.args['name']='httpd'
+      # task.args
+      # redo
+
+    - name: Deploy Web App  task 22
+      become: true
+      ansible.builtin.copy:
+        content: "Deploy {{ print_floor }} {{ captured.changed  }}"
+        dest: /var/wwww/html/index.html
+
+      # task.args
+      # task.args['dest']='/var/www/html/index.html'
+      # task.args
+      # redo
+
+    - name: Restart Web Service  task 23
+      become: true
+      ansible.builtin.systemd_service:
+        name: httpddd
+        stateeee: restarted
+
+      # task.args
+      # task.args['name']='httpd'
+      # task.args['state']='restarted'
+      # del(task.args['stateeee'])
+      # task.args
+      # redo
+
+    - name: Open Web Firewall Port  task 24
+      become: true
+      ansible.posix.firewalld:
+        service: httpddd
+        stateeee: enabled
+        permanent: true
+        immediate: true
+
+      # task.args
+      # task.args['service']='http'
+      # task.args['state']='enabled'
+      # del(task.args['stateeee'])
+      # task.args
+      # redo
+
+    - name: Task 25
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} == {{ print_floor }}"
