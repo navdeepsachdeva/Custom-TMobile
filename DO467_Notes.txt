@@ -1,0 +1,262 @@
+Welcome to RedHat Training
+
+AU467: Managing Enterprise Automation with Red Hat Ansible Automation Platform
+Red Hat Ansible Automation Platform 2.6
+
+
+Audio / Video / Screen Share
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+RH294 (Ansible Playbook) RHCE -> DO374/DO447 (AAP and advance Ansible)  -> DO467 (Enterprise Level via Controller[Tower])
+
+
+ansible-playbook
+ansible-navigator
+
+RH294	Ansible with Linux
+DO457	Ansible with Network Devices
+DO417	Ansible with Windows Servers
+
+DO374	Advance Ansible Linux
+DO467	GUI Linux Machines
+
+
+Linux (Version ?)
+EX200 -> RH294 -> DO374 -> DO467
+
+
+
+
+
+
+
+Name: 
+Org: If Possible MI6 NATO Intelligence FBI SKIP ASN
+Experience:
+	Red Hat Certified Engineer (RHCE®) certification, or equivalent Ansible experience.
+		vim cp mkdir rm ssh 
+	Complete Developing Advanced Automation with Red Hat Ansible Automation Platform (DO374) RH294 or possess equivalent skills.
+	
+Expectations: 
+Hobbies / Interesting Things: 
+Country/TimeZone:
+
+EST 1
+
+PST 3
+MST 4
+
+
+Chapter 1:
+
+	## The Red Hat Ansible Automation Platform AAP Architecture ##
+
+Red Hat AAP Components:
+
+Ansible Core:
+	CLI:
+		Command line tools like ansible, ansible-playbook, ansible-doc, ansible-inventory, ansible-config
+	Language:
+		YAML to write playbooks, inventory
+	Framework:
+		Ansible collections from Galaxy, Automation hub(execution environments/container Image and Collections) or custom
+	Functions:
+		conditionals, blocks, includes, loops
+
+Ansible Content Collections:
+	Ansible-core package: ansible.builtin collection included
+	Ansible Content Collections: Used from outside and supported by appropriate team with different version
+	Collection Provided by your Vendor, consist of 3 parts: Modules, Plugin, Roles
+	Plugin: Python File which provides Support Infrastructure i.e. Connection Plugins ssh.py winrm.py kubectl.py
+	Module: Python File which make changes to Managed Host i.e. um.py copy.py user.py
+	
+	Collection = Modules + Plugins + Ansible Roles
+
+Automation Content Navigator:
+	ansible-navigator with sub commands replaces ansible-playbook, ansible-doc, ansible-inventory, ansible-config
+   yum install ansible-navigator -y 
+  ansible-config		ansible-navigator config
+  ansible-inventory		ansible-navigator inventory
+  ansible-playbook		ansible-navigator run
+  ansible-doc			ansible-navigator doc 
+  ansible-lint			ansible-navigator lint
+
+Automation Execution Environments:
+	Container Image which contains Ansible Core, Collections, Python libraries, executables, or other dependencies
+	needed to run your playbook
+	Container Image can be downloaded from registry.redhat.io/private hub. You can also create your own custom 
+	image with ansible-builder
+
+Automation Controller:
+	Previously known as Ansible Tower to maintain operation on scale at enterprise Level
+	Community: awx [Ansible Works]
+	Redhat: Ansible Tower / Ansible Controller
+	user: awx
+
+Automation Hub and Private Automation Hub:
+	Place to download Automation Execution Environments and Collections
+	Hub = Collections + Automation execution environments (Container Images)
+	Collections = Modules + Plugins + Ansible Roles 
+
+Red Hat Insights for Red Hat Ansible Automation Platform:
+	Red Hat Insights for Red Hat Ansible Automation Platform and automation analytics can help you understand 
+	what automation code you are running and whether it is successful. 
+	Red Hat Insights can help you identify issues with your managed hosts and generate Ansible Playbooks 
+	to remediate those issues.
+
+
+
+	## Installing Automation Controller and Private Automation Hub  ##
+
+1. Automation Controller and supporting postgresql Database on same node
+2. Standalone Private Automation Hub with a Database on the Same Node
+3. Automation Controller and Private Automation Hub with External Database Servers
+
+1 GB for 10 forks(hosts)
+
+
+Certificate requirements depend on needs:
+
+1. Certificate for corporate or enterprise 
+	custom_ca_cert=/etc/pki/tls/certs/third-party-ca.pem
+2. Automation Controller Certificates:
+	web_server_ssl_cert=/etc/pki/tls/certs/controller.lab.example.com.crt
+	web_server_ssl_key=/etc/pki/tls/private/controller.lab.example.com.key
+3. Automation Hub Certificates:
+	automationhub_ssl_validate_certs = True
+	automationhub_ssl_cert=/etc/pki/tls/certs/hub.lab.example.com.crt
+	automationhub_ssl_key=/etc/pki/tls/private/hub.lab.example.com.key
+
+4. External Postgres Database Certificates:
+	postgres_use_ssl=True
+	postgres_ssl_cer=/etc/pki/tls/certs/hub.lab.example.com.crt
+	postgres_ssl_key=/etc/pki/tls/private/hub.lab.example.com.key
+
+
+
+	##  Initial Configuration of Automation Controller and Private Automation Hub  ##
+
+	#   IMAGES #
+		2 ways images can be put on Automation Hub
+	1. AUtomatic Sync: Add Remote Registries(registry.redhat.io) and sync required image on local HUB(hub.lab.example.com)
+	2. Manual: Create/Download image on localhost and push to Automation Hub using skopeo
+
+
+	#   ANSIBLE COLLECTIONS  #
+		
+	
+	
+
+awx --conf.host https://controller.lab.example.com --conf.username admin --conf.password redhat --conf.insecure inventory list -f human
+awx --conf.host https://controller.lab.example.com --conf.username admin --conf.password redhat --conf.insecure inventory delete 7
+
+awx --conf.host https://controller.lab.example.com --conf.username admin --conf.password redhat --conf.insecure import -o json < asset_user_sylvia.json
+
+awx team create --name "Developers" --organization "Default" --description "Dev Team" --conf.host https://controller.lab.example.com --conf.username admin --conf.password redhat --conf.insecure
+
+awx   --conf.host https://controller.lab.example.com --conf.username admin --conf.password redhat --conf.insecure  grant --user 'david' --target-team 'Developers' --type 'member'
+
+
+
+
+Run a Job:		
+1. Organization 
+2. Inventory and Group/Host Variables
+	A. Whole Inventory
+	B. For a specific Group
+	C. For a specific Host
+3. Playbook Folder(Manual Copy/Git SCM) on Tower	:	Copy Playbooks from workstation to Tower Machine
+4. Copy PLAY_FOLDER awx@controller:/home/devops/aap/controller/data/projects for Manual Copy (Git will have right perm automatically)
+5. Project maps to your_playbook_folder (Project <-> one_folder) One to one Mapping
+6. Credentials (git(SOurce COntrol),machine) 
+7. Job Template (Run a playbook using inventory,credentials and some other settings)
+8. RBAC User (Role Based Access Control)
+9. Execution Environment
+
+
+sudo dnf install automation-controller-cli -y
+export AWXKIT_API_BASE_PATH='/api/controller/'
+    5  awx --help
+    6  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat 
+    7  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure
+    9  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure
+   10  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure users list
+   11  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure users list --human
+   12  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure users list --help
+   13  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure users list -f human
+   14  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure job_temples list -f human
+   15  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure job_templates list -f human
+   16  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure job_templates 14 --help
+   17  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure job_templates 14 launch
+   18  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure job_templates launch 14
+   19  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure --help
+   20  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure export --help
+   21  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure export --job_templates 14 --help
+   22  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure export --job_templates 14 -f yaml
+   23  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure export --job_templates 15 -f yaml
+   25  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure job_templates list
+   26  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure job_templates list -f human
+   27  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure export --job_templates 13 -f yaml
+   28  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure export --job_templates 13 -f yaml > csh/template_export.yml
+   42  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure export --job_templates 13 -f yaml > csh/template_export.yml
+   43  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure export --job_templates 13 -f yaml > cshtemplate_export.yml
+   44  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure export --job_templates 13 -f yaml > template_export.yml
+   53  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure users list -f human
+   54  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure users 8 -f yaml
+   55  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure export --user 8 -f yaml
+   56  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure export --user 8 -f yaml > assest_user.yml
+
+   89  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure users list
+   92  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure user list -f human
+   96  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure user list -f human
+   97  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure --help
+   99  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure --help
+  100  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure organizations --help
+  101  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure organizations list
+  103  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure organizations list --help
+  104  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure organizations list --conf.format yaml
+  105  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure organizations list --conf.format human
+  106  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure organizations --help
+  107  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure organizations create --help
+  108  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure organizations create --name fedora --description "Fedoraa Open Source" -f yaml
+  109  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure organizations create --name fedora --description "Fedoraa Open Source" 
+  110  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure organizations list --conf.format human
+  115  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure job_templates list --conf.format human
+  116  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure workflow_job_templates list --conf.format human
+  121  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure workflow_job_templates list --conf.format human
+  128  awx --conf.host https://aap.lab.example.com --conf.username admin --conf.password redhat --conf.insecure users list --conf.format human
+
+
+
+
+podman run --detach -e POSTGRES_USER=keycloak_user -e POSTGRES_PASSWORD=redhat -e POSTGRES_DB=keycloak_db -p 172.25.250.9:5432:5432 docker.io/library/postgres
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout kc.key.pem -out kc.crt.pem
+
+podman run -d --name keycloak \
+  -e KEYCLOAK_ADMIN=admin \
+  -e KEYCLOAK_ADMIN_PASSWORD=admin \
+  -e KC_DB=postgres \
+  -e KC_DB_URL=jdbc:postgresql://172.25.250.9:5432/keycloak_db \
+  -e KC_DB_USERNAME=keycloak_user \
+  -e KC_DB_PASSWORD=redhat \
+  -e KC_HOSTNAME=workstation.lab.example.com \
+  -e KC_FEATURES=hostname \
+  -v /home/student/kc.crt.pem:/etc/x509/https/tls.crt \
+  -v /home/student/kc.key.pem:/etc/x509/https/tls.key \
+  -e KC_HTTPS_CERTIFICATE_FILE=/etc/x509/https/tls.crt:Z \
+  -e KC_HTTPS_CERTIFICATE_KEY_FILE=/etc/x509/https/tls.key:Z \
+  -p 172.25.250.9:8443:8443 \
+  quay.io/keycloak/keycloak:26.5 start
