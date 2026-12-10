@@ -1,0 +1,17 @@
+plugin: ansible.builtin.constructed
+strict: true
+compose:
+  emea_datacenters:
+    - london
+    - paris
+    - madrid
+  apac_datacenters:
+    - tokyo
+    - singapore
+    - beijing
+groups:
+  emea: datacenter | default("") in emea_datacenters
+  apac: datacenter | default("") in apac_datacenters
+keyed_groups:
+  - prefix: rhel
+    key: ansible_distribution_major_version

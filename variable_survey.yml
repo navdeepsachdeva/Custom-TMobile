@@ -1,0 +1,19 @@
+- name: Survey Variable Demo
+  hosts: servera*
+  gather_facts: false
+
+  # NOT Compatible with Ansible Controller GUI
+  # vars_prompt:
+  #   - name: user_name
+  #     prompt: "Enter Your Name ?"
+  #     private: false
+
+  #   - name: user_fav_color
+  #     prompt: "Enter Your Fav Name ?"
+  #     private: false
+  tasks:
+
+    - name: Outside Block Task 1
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} == {{ user_name }} == {{ user_fav_color }}"
+

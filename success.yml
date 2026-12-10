@@ -1,0 +1,8 @@
+- name: Success Playbook
+  hosts: all
+  gather_facts: false
+  remote_user: devops
+  tasks:
+    - name: Success Task
+      ansible.builtin.debug:
+        msg: "Hello Success Template"

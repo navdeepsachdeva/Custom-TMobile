@@ -1,0 +1,17 @@
+aap_teams:
+  - name: est
+    description: "EST Test Team"
+  - name: pst
+    description: "PST Operation Team"
+
+
+aap_users:
+  - username: justine
+    first_name: Justine
+    last_name: R
+    superuser: true
+  - username: anand
+    first_name: Anand
+    last_name: S
+    superuser: false
+

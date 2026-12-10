@@ -1,0 +1,8 @@
+- name: Failure Playbook
+  hosts: all
+  gather_facts: false
+  remote_user: devops
+  tasks:
+    - name: Failure Task
+      ansible.builtin.debug:
+        msg: "Hello Failure Template"

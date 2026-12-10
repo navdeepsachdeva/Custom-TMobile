@@ -1,0 +1,160 @@
+- name: Automate Ansible Controller/Hub
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - vars/aap_automation_vars.yml
+  vars:
+    AWXKIT_API_BASE_PATH: '/api/controller/'
+  tasks:
+    - name: Create Teams
+      ansible.controller.team:
+        name: "{{ item.name }}"
+        description: "{{ item.description }}"
+        organization: "TMobile"
+        state: present
+        controller_config_file: controller_cli.cfg
+      loop: "{{ aap_teams }}"
+
+    - name: Create a User
+      ansible.controller.user:
+        controller_config_file: controller_cli.cfg
+        username: "{{ item['username'] }}"
+        first_name: "{{ item['first_name'] }}"
+        last_name: "{{ item['last_name'] }}"
+        password: redhat@123
+        state: present
+        organization: "TMobile"
+        is_superuser: "{{ item['superuser'] }}"
+      loop: "{{ aap_users }}"
+
+    - name: New Source from Project Inventory
+      ansible.controller.inventory:
+        controller_config_file: controller_cli.cfg
+        description: Source from Project Inventory Servers
+        name: Source_inventory
+        organization: "TMobile"
+        state: present
+
+    - name: Add an inventory source
+      ansible.controller.inventory_source:
+        description: Source for inventory Folder
+        inventory: Source_inventory
+        name: SOurce from Texas Folder
+        organization: "TMobile"
+        update_on_launch: true
+        source: "scm"
+        source_project: "Project TMobile"
+        source_path: texas_systems
+        controller_config_file: controller_cli.cfg
+        
+    - name: Constructed Project Inventory
+      ansible.controller.inventory:      
+        controller_config_file: controller_cli.cfg
+        description: Source from Project Inventory Servers
+        name: "Constructed Inventory"     
+        organization: "Default" 
+        state: present  
+        kind: constructed
+        input_inventories:
+          - "Dev 2"
+          - "Prod 2"
+          - "Test 2"
+
+
+    - name: Constructed Inventory
+      ansible.controller.inventory_source:
+        controller_config_file: controller_cli.cfg
+        description: Constructed Servers
+        inventory: "Constructed Inventory"
+        name: Constructed Inventory
+        organization: "Default"
+        source_vars:
+          plugin: ansible.builtin.constructed
+          strict: true
+          compose:
+            emea_datacenters:
+              - london
+              - paris
+              - madrid
+            apac_datacenters:
+              - tokyo
+              - singapore
+              - beijing
+          groups:
+            emea: datacenter | default("") in emea_datacenters
+            apac: datacenter | default("") in apac_datacenters
+          keyed_groups:
+            - prefix: rhel
+              key: ansible_architecture
+        state: present
+
+
+    - name: Create Git Credentials
+      ansible.controller.credential:
+        controller_config_file: controller_cli.cfg
+        credential_type: "Source Control"
+        organization: "TMobile"
+        state: present
+        inputs:
+          password: Student@123
+          username: student
+        name: "Git_Authentication"
+      
+    - name: Create a Project
+      ansible.controller.project:
+        controller_config_file: "controller_cli.cfg"
+        name: "ProjectGit"
+        scm_type: git
+        scm_url: http://utility.lab.example.com:3000/student/au467.git
+        organization: "TMobile"
+        scm_update_cache_timeout: 60
+        scm_update_on_launch: true
+        scm_credential: "Git_Authentication"
+        state: present
+
+
+    - name: Create Machine Credentials
+      ansible.controller.credential:
+        controller_config_file: "controller_cli.cfg"
+        credential_type: "Machine"
+        organization: "TMobile"
+        state: present
+        inputs:
+          ssh_key_data: "{{ lookup('ansible.builtin.file', './lab_rsa') }}"
+          username: devops
+        name: "Machine_Authentication"
+
+    - name: Create a Job Template
+      ansible.controller.job_template:
+        controller_config_file: "controller_cli.cfg"
+        organization: "TMobile"
+        credentials:
+          - "Machine_Authentication"
+        inventory: "Source_inventory"
+        job_type: run
+        limit: "servera*"
+        name: "Module Job Template"
+        playbook: "always.yml"
+        project: ProjectGit
+
+    - name: Assign JT Execute Permission to a Team
+      ansible.controller.role:
+        job_templates:
+          - "Module Job Template"
+        role: execute
+        state: present
+        controller_config_file: "controller_cli.cfg"
+        organization: "TMobile"
+        team: est
+
+    - name: Launch a job
+      ansible.controller.job_launch:
+        job_template: "Module Job Template"
+        controller_config_file: "controller_cli.cfg"
+      register: job_output
+
+    - name: Wait for job max 120s
+      ansible.controller.job_wait:
+        job_id: '{{ job_output.id }}'
+        timeout: 120
+        controller_config_file: "controller_cli.cfg"

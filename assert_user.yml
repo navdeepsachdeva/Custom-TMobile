@@ -1,0 +1,12 @@
+users:
+- email: ''
+  first_name: Anand
+  is_superuser: false
+  is_system_auditor: false
+  last_name: S
+  natural_key:
+    type: user
+    username: anand
+  password: $encrypted$
+  username: anand
+

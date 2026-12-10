@@ -1,0 +1,8 @@
+- name: Always Playbook
+  hosts: all
+  gather_facts: false
+  remote_user: devops
+  tasks:
+    - name: Always Task
+      ansible.builtin.debug:
+        msg: "Hello Always Template New Update"
